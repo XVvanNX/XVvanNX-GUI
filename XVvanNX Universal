@@ -1,0 +1,1522 @@
+-- Taruh di StarterPlayer > StarterPlayerScripts sebagai LocalScript
+-- XVvanNX HUB - FULL V2: SEMUA SC DIPERBAGUS + SC6 COMING SOON + SPAWN CUMA IJO
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local LocalizationService = game:GetService("LocalizationService")
+local Stats = game:GetService("Stats")
+local LP = Players.LocalPlayer
+local playerGui = LP:WaitForChild("PlayerGui")
+
+local IMAGE_ID = "rbxassetid://10734950325"
+
+local locale = "en-us"
+pcall(function() locale = LocalizationService.RobloxLocaleId or "en-us" end)
+local IS_ID = string.sub(string.lower(locale), 1, 2) == "id"
+
+local T = {}
+if IS_ID then
+	T = {
+		title = "⚡  XVvanNX  •  HUB",
+		sub = "Pencet tombol kiri  →  pilihan muncul di kanan",
+		espTitle = "✨  ESP PLAYER",
+		espDesc = "Lihat player lain lewat tembok",
+		nameOff = "Nama : OFF", nameOn = "Nama : ON",
+		hpOff = "Darah : OFF", hpOn = "Darah : ON",
+		avaOff = "Avatar : OFF", avaOn = "Avatar : ON",
+		glowOff = "Glow : OFF", glowOn = "Glow : ON",
+		distOff = "Jarak : OFF", distOn = "Jarak : ON",
+		boxOff = "Kotak : OFF", boxOn = "Kotak : ON",
+		voidOff = "Void : OFF", voidOn = "Void : ON",
+		grabTitle = "🧲  GRAB TOOLS",
+		grabDesc = "Ambil semua tools di tanah, super cepet",
+		grabBtn = "🧲  AMBIL SEMUA TOOLS",
+		grabAutoOff = "Auto Grab : OFF", grabAutoOn = "Auto Grab : ON",
+		spawnTitle = "📍  SPAWNPOINT",
+		spawnDesc = "Save posisi, mati langsung balik ke situ",
+		spawnSave = "📍  SAVE POSISI",
+		spawnOnOff = "Spawnpoint : OFF", spawnOnOn = "Spawnpoint : ON",
+		spawnTeleport = "➡️  TELEPORT KE SPAWN",
+		spawnClear = "🗑️  HAPUS SPAWN",
+		bringTitle = "🧲  LOOP BRING",
+		bringDesc = "Pencet nama player, dia nempel di depan lu",
+		bringLoopOff = "Loop Bring : OFF", bringLoopOn = "Loop Bring : ON",
+		bringAll = "BRING SEMUA PLAYER",
+		bringStop = "⛔  STOP SEMUA",
+		bringRefresh = "🔄  REFRESH LIST",
+		reachTitle = "🗡️  REACH SWORD",
+		reachDesc = "Pedang lu jadi jauh jangkauannya",
+		reachOff = "Reach : OFF", reachOn = "Reach : ON",
+		reachShowOff = "Lihat Hitbox : OFF", reachShowOn = "Lihat Hitbox : ON",
+		soonTitle = "🔜  COMING SOON",
+		soonDesc = "Fitur baru lagi OTW...",
+		studs = " studs", voidLabel = "VOID",
+	}
+else
+	T = {
+		title = "⚡  XVvanNX  •  HUB",
+		sub = "Press left button  →  options appear on the right",
+		espTitle = "✨  ESP PLAYER",
+		espDesc = "See other players through walls",
+		nameOff = "Name : OFF", nameOn = "Name : ON",
+		hpOff = "Health : OFF", hpOn = "Health : ON",
+		avaOff = "Avatar : OFF", avaOn = "Avatar : ON",
+		glowOff = "Glow : OFF", glowOn = "Glow : ON",
+		distOff = "Distance : OFF", distOn = "Distance : ON",
+		boxOff = "Box : OFF", boxOn = "Box : ON",
+		voidOff = "Void : OFF", voidOn = "Void : ON",
+		grabTitle = "🧲  GRAB TOOLS",
+		grabDesc = "Grab all tools on ground, super fast",
+		grabBtn = "🧲  GRAB ALL TOOLS",
+		grabAutoOff = "Auto Grab : OFF", grabAutoOn = "Auto Grab : ON",
+		spawnTitle = "📍  SPAWNPOINT",
+		spawnDesc = "Save position, die and respawn there",
+		spawnSave = "📍  SAVE POSITION",
+		spawnOnOff = "Spawnpoint : OFF", spawnOnOn = "Spawnpoint : ON",
+		spawnTeleport = "➡️  TELEPORT TO SPAWN",
+		spawnClear = "🗑️  CLEAR SPAWN",
+		bringTitle = "🧲  LOOP BRING",
+		bringDesc = "Tap a player name, they stick in front of you",
+		bringLoopOff = "Loop Bring : OFF", bringLoopOn = "Loop Bring : ON",
+		bringAll = "BRING ALL PLAYERS",
+		bringStop = "⛔  STOP ALL",
+		bringRefresh = "🔄  REFRESH LIST",
+		reachTitle = "🗡️  REACH SWORD",
+		reachDesc = "Your sword hits from far away",
+		reachOff = "Reach : OFF", reachOn = "Reach : ON",
+		reachShowOff = "Show Hitbox : OFF", reachShowOn = "Show Hitbox : ON",
+		soonTitle = "🔜  COMING SOON",
+		soonDesc = "New feature is coming...",
+		studs = " studs", voidLabel = "VOID",
+	}
+end
+
+local espNameOn = false
+local espHealthOn = false
+local espAvatarOn = false
+local espGlowOn = false
+local espDistOn = false
+local espBoxOn = false
+local espVoidOn = false
+local espObjects = {}
+local voidObjects = {}
+
+local autoGrabOn = false
+local spawnpointOn = false
+local savedCFrame = nil
+local savedPosText = "-"
+local spawnMarker = nil
+local spawnMarkerAnimConn = nil
+local loopBringOn = false
+local bringTargets = {}
+local bringButtons = {}
+
+local reachOn = false
+local reachShowOn = true
+local reachDistance = 15
+local reachWidth = 10
+local reachHeight = 10
+local reachDamage = 50
+local reachPart = nil
+
+local ORANGE = Color3.fromRGB(255, 140, 0)
+local ORANGE_DARK = Color3.fromRGB(200, 90, 0)
+local DARK = Color3.fromRGB(20, 20, 24)
+local DARK2 = Color3.fromRGB(28, 28, 34)
+local DARK3 = Color3.fromRGB(38, 38, 46)
+local WHITE = Color3.new(1,1,1)
+local GRAY = Color3.fromRGB(170,170,180)
+local RED = Color3.fromRGB(255, 0, 80)
+local GREEN = Color3.fromRGB(0, 255, 120)
+local GREEN_DARK = Color3.fromRGB(0, 180, 90)
+local GREEN_LIGHT = Color3.fromRGB(150, 255, 200)
+local CYAN = Color3.fromRGB(120, 200, 255)
+
+local gui = Instance.new("ScreenGui", playerGui)
+gui.Name = "XVvanNX_HUB"
+gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+gui.IgnoreGuiInset = true
+
+local miniBtn = Instance.new("ImageButton", gui)
+miniBtn.Size = UDim2.new(0, 56, 0, 56)
+miniBtn.Position = UDim2.new(0, 16, 0.5, -28)
+miniBtn.BackgroundColor3 = DARK
+miniBtn.BorderSizePixel = 0
+miniBtn.Image = IMAGE_ID
+miniBtn.ScaleType = Enum.ScaleType.Crop
+miniBtn.Active = true
+miniBtn.Draggable = true
+Instance.new("UICorner", miniBtn).CornerRadius = UDim.new(0, 16)
+local miniStroke = Instance.new("UIStroke", miniBtn)
+miniStroke.Color = ORANGE
+miniStroke.Thickness = 2.5
+miniStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+local miniGlow = Instance.new("ImageLabel", gui)
+miniGlow.Size = UDim2.new(0, 72, 0, 72)
+miniGlow.Position = UDim2.new(0, 8, 0.5, -36)
+miniGlow.BackgroundTransparency = 1
+miniGlow.Image = "rbxassetid://5028857084"
+miniGlow.ImageColor3 = ORANGE
+miniGlow.ImageTransparency = 0.6
+miniGlow.ZIndex = 0
+miniGlow.Active = false
+miniBtn:GetPropertyChangedSignal("Position"):Connect(function()
+	miniGlow.Position = UDim2.new(0, miniBtn.Position.X.Offset - 8, 0, miniBtn.Position.Y.Offset - 8)
+end)
+
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0, 430, 0, 320)
+main.Position = UDim2.new(0.5, -215, 0.5, -160)
+main.BackgroundColor3 = DARK
+main.BorderSizePixel = 0
+main.Active = true
+main.Draggable = true
+main.Visible = false
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 16)
+local stroke = Instance.new("UIStroke", main)
+stroke.Color = ORANGE
+stroke.Thickness = 1.5
+stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+local topBar = Instance.new("Frame", main)
+topBar.Size = UDim2.new(1, 0, 0, 42)
+topBar.Position = UDim2.new(0, 0, 0, 0)
+topBar.BackgroundColor3 = DARK2
+topBar.BorderSizePixel = 0
+topBar.ZIndex = 1
+Instance.new("UICorner", topBar).CornerRadius = UDim.new(0, 16)
+local topFix = Instance.new("Frame", main)
+topFix.Size = UDim2.new(1, 0, 0, 16)
+topFix.Position = UDim2.new(0, 0, 0, 26)
+topFix.BackgroundColor3 = DARK2
+topFix.BorderSizePixel = 0
+topFix.ZIndex = 1
+local grad = Instance.new("UIGradient", topBar)
+grad.Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 140, 0)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(180, 60, 0)),
+}
+grad.Rotation = 0
+
+local title = Instance.new("TextLabel", main)
+title.Size = UDim2.new(1,-90,0,30)
+title.Position = UDim2.new(0,14,0,6)
+title.Text = T.title
+title.TextColor3 = WHITE
+title.BackgroundTransparency = 1
+title.TextSize = 16
+title.Font = Enum.Font.GothamBlack
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.TextYAlignment = Enum.TextYAlignment.Center
+title.ZIndex = 5
+
+local subTitle = Instance.new("TextLabel", main)
+subTitle.Size = UDim2.new(1,-20,0,14)
+subTitle.Position = UDim2.new(0,10,0,46)
+subTitle.Text = T.sub
+subTitle.TextColor3 = GRAY
+subTitle.BackgroundTransparency = 1
+subTitle.TextSize = 11
+subTitle.Font = Enum.Font.Gotham
+subTitle.TextXAlignment = Enum.TextXAlignment.Left
+subTitle.ZIndex = 2
+
+local function makeTopBtn(x, txt, color)
+	local b = Instance.new("TextButton", main)
+	b.Size = UDim2.new(0,28,0,28)
+	b.Position = UDim2.new(1, x, 0, 7)
+	b.Text = txt
+	b.BackgroundColor3 = color
+	b.TextColor3 = WHITE
+	b.TextSize = 14
+	b.Font = Enum.Font.GothamBold
+	b.ZIndex = 5
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+	return b
+end
+local minBtn = makeTopBtn(-68, "—", Color3.fromRGB(60,60,70))
+local closeBtn = makeTopBtn(-36, "✕", Color3.fromRGB(220, 50, 50))
+
+local divider = Instance.new("Frame", main)
+divider.Size = UDim2.new(1,-20,0,1)
+divider.Position = UDim2.new(0,10,0,66)
+divider.BackgroundColor3 = Color3.fromRGB(60,60,70)
+divider.BorderSizePixel = 0
+divider.ZIndex = 1
+
+-- STATUS BAR
+local statusBg = Instance.new("Frame", main)
+statusBg.Size = UDim2.new(1,-20,0,22)
+statusBg.Position = UDim2.new(0, 10, 0, 288)
+statusBg.BackgroundColor3 = DARK3
+statusBg.BorderSizePixel = 0
+Instance.new("UICorner", statusBg).CornerRadius = UDim.new(1, 0)
+local statusDot = Instance.new("Frame", statusBg)
+statusDot.Size = UDim2.new(0, 8, 0, 8)
+statusDot.Position = UDim2.new(0, 8, 0.5, -4)
+statusDot.BackgroundColor3 = GREEN
+statusDot.BorderSizePixel = 0
+Instance.new("UICorner", statusDot).CornerRadius = UDim.new(1, 0)
+local fpsLabel = Instance.new("TextLabel", statusBg)
+fpsLabel.Size = UDim2.new(0, 95, 0, 22)
+fpsLabel.Position = UDim2.new(0, 20, 0, 0)
+fpsLabel.BackgroundTransparency = 1
+fpsLabel.Text = "60 FPS"
+fpsLabel.TextColor3 = GREEN
+fpsLabel.TextSize = 11
+fpsLabel.Font = Enum.Font.GothamBold
+fpsLabel.TextXAlignment = Enum.TextXAlignment.Left
+local pingLabel = Instance.new("TextLabel", statusBg)
+pingLabel.Size = UDim2.new(0, 110, 0, 22)
+pingLabel.Position = UDim2.new(0, 115, 0, 0)
+pingLabel.BackgroundTransparency = 1
+pingLabel.Text = "Ping: 45"
+pingLabel.TextColor3 = Color3.fromRGB(255, 220, 0)
+pingLabel.TextSize = 11
+pingLabel.Font = Enum.Font.GothamBold
+pingLabel.TextXAlignment = Enum.TextXAlignment.Left
+local playerLabel = Instance.new("TextLabel", statusBg)
+playerLabel.Size = UDim2.new(0, 110, 0, 22)
+playerLabel.Position = UDim2.new(0, 230, 0, 0)
+playerLabel.BackgroundTransparency = 1
+playerLabel.Text = "5/12 Player"
+playerLabel.TextColor3 = CYAN
+playerLabel.TextSize = 11
+playerLabel.Font = Enum.Font.GothamBold
+playerLabel.TextXAlignment = Enum.TextXAlignment.Left
+local sep1 = Instance.new("Frame", statusBg)
+sep1.Size = UDim2.new(0, 1, 0, 12)
+sep1.Position = UDim2.new(0, 108, 0.5, -6)
+sep1.BackgroundColor3 = Color3.fromRGB(80,80,90)
+sep1.BorderSizePixel = 0
+local sep2 = Instance.new("Frame", statusBg)
+sep2.Size = UDim2.new(0, 1, 0, 12)
+sep2.Position = UDim2.new(0, 223, 0.5, -6)
+sep2.BackgroundColor3 = Color3.fromRGB(80,80,90)
+sep2.BorderSizePixel = 0
+
+local fpsVal = 60
+RunService.Heartbeat:Connect(function(dt)
+	if dt > 0 then fpsVal = math.floor(1 / dt + 0.5) end
+end)
+task.spawn(function()
+	while true do
+		task.wait(0.5)
+		local ping = 0
+		pcall(function()
+			local stat = Stats.Network:FindFirstChild("ServerStatsItem")
+			if stat then
+				local pingItem = stat:FindFirstChild("Data Ping")
+				if pingItem then ping = math.floor(pingItem:GetValue()) end
+			end
+		end)
+		if ping == 0 then pcall(function() ping = math.floor(Stats.PerformanceStats.Ping:GetValue()) end) end
+		local playerCount = #Players:GetPlayers()
+		local maxPlayers = Players.MaxPlayers
+		if ping > 150 then statusDot.BackgroundColor3 = RED pingLabel.TextColor3 = RED
+		elseif ping > 80 then statusDot.BackgroundColor3 = ORANGE pingLabel.TextColor3 = ORANGE
+		else statusDot.BackgroundColor3 = GREEN pingLabel.TextColor3 = Color3.fromRGB(255, 220, 0) end
+		fpsLabel.Text = fpsVal .. " FPS"
+		pingLabel.Text = "Ping: " .. ping
+		playerLabel.Text = playerCount .. "/" .. maxPlayers .. " Player"
+	end
+end)
+
+local leftCol = Instance.new("Frame", main)
+leftCol.Size = UDim2.new(0, 150, 0, 230)
+leftCol.Position = UDim2.new(0, 10, 0, 76)
+leftCol.BackgroundTransparency = 1
+local leftLayout = Instance.new("UIListLayout", leftCol)
+leftLayout.Padding = UDim.new(0,5)
+leftLayout.FillDirection = Enum.FillDirection.Vertical
+leftLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+local function makePrettyBtn(parent, txt, isMain, dotColor)
+	local b = Instance.new("TextButton", parent)
+	b.Size = UDim2.new(1,0,0,32)
+	b.Text = txt
+	b.TextSize = 11
+	b.Font = Enum.Font.GothamBold
+	b.AutoButtonColor = false
+	b.TextXAlignment = Enum.TextXAlignment.Left
+	if isMain then b.BackgroundColor3 = ORANGE b.TextColor3 = Color3.new(0,0,0)
+	else b.BackgroundColor3 = DARK3 b.TextColor3 = WHITE end
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 10)
+	local s = Instance.new("UIStroke", b)
+	s.Color = isMain and ORANGE_DARK or Color3.fromRGB(60,60,70)
+	s.Thickness = 1
+	-- Dot warna di kiri biar keliatan beda tiap SC
+	local dot = Instance.new("Frame", b)
+	dot.Size = UDim2.new(0, 6, 0, 6)
+	dot.Position = UDim2.new(0, 8, 0.5, -3)
+	dot.BackgroundColor3 = dotColor or ORANGE
+	dot.BorderSizePixel = 0
+	Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
+	b.Text = "   " .. txt -- Kasih spasi biar gak ketutup dot
+	b.MouseEnter:Connect(function() TweenService:Create(b, TweenInfo.new(0.15), {BackgroundColor3 = isMain and Color3.fromRGB(255,170,40) or Color3.fromRGB(55,55,65)}):Play() end)
+	b.MouseLeave:Connect(function() TweenService:Create(b, TweenInfo.new(0.15), {BackgroundColor3 = isMain and ORANGE or DARK3}):Play() end)
+	return b
+end
+local espMainBtn = makePrettyBtn(leftCol, "ESP  ▶", true, CYAN)
+local grabMainBtn = makePrettyBtn(leftCol, "GRAB  ▶", false, ORANGE)
+local spawnMainBtn = makePrettyBtn(leftCol, "SPAWN  ▶", false, GREEN)
+local bringMainBtn = makePrettyBtn(leftCol, "BRING  ▶", false, Color3.fromRGB(255, 100, 200))
+local reachMainBtn = makePrettyBtn(leftCol, "REACH  ▶", false, RED)
+local soonMainBtn = makePrettyBtn(leftCol, "SOON  🔜", false, Color3.fromRGB(150,150,150))
+
+local panel = Instance.new("Frame", main)
+panel.Size = UDim2.new(0, 240, 0, 230)
+panel.Position = UDim2.new(0, 170, 0, 76)
+panel.BackgroundColor3 = DARK2
+panel.BorderSizePixel = 0
+panel.Visible = false
+Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 12)
+local panelStroke = Instance.new("UIStroke", panel)
+panelStroke.Color = Color3.fromRGB(60,60,70)
+panelStroke.Thickness = 1
+local panelTitle = Instance.new("TextLabel", panel)
+panelTitle.Size = UDim2.new(1,-16,0,18)
+panelTitle.Position = UDim2.new(0,8,0,6)
+panelTitle.Text = T.espTitle
+panelTitle.TextColor3 = ORANGE
+panelTitle.BackgroundTransparency = 1
+panelTitle.TextSize = 11
+panelTitle.Font = Enum.Font.GothamBlack
+panelTitle.TextXAlignment = Enum.TextXAlignment.Left
+local panelDesc = Instance.new("TextLabel", panel)
+panelDesc.Size = UDim2.new(1,-16,0,12)
+panelDesc.Position = UDim2.new(0,8,0,22)
+panelDesc.Text = T.espDesc
+panelDesc.TextColor3 = GRAY
+panelDesc.BackgroundTransparency = 1
+panelDesc.TextSize = 10
+panelDesc.Font = Enum.Font.Gotham
+panelDesc.TextXAlignment = Enum.TextXAlignment.Left
+
+local panelList = Instance.new("ScrollingFrame", panel)
+panelList.Size = UDim2.new(1,-16,0,182)
+panelList.Position = UDim2.new(0,8,0,38)
+panelList.BackgroundTransparency = 1
+panelList.BorderSizePixel = 0
+panelList.ScrollBarThickness = 4
+panelList.ScrollBarImageColor3 = ORANGE
+panelList.CanvasSize = UDim2.new(0,0,0,0)
+panelList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+panelList.ScrollingDirection = Enum.ScrollingDirection.Y
+panelList.ClipsDescendants = true
+local panelLayout = Instance.new("UIListLayout", panelList)
+panelLayout.Padding = UDim.new(0,5)
+panelLayout.FillDirection = Enum.FillDirection.Vertical
+panelLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+local espContainer = Instance.new("Frame", panelList)
+espContainer.Size = UDim2.new(1,0,0,260)
+espContainer.BackgroundTransparency = 1
+local espLayout = Instance.new("UIListLayout", espContainer)
+espLayout.Padding = UDim.new(0,5)
+espLayout.FillDirection = Enum.FillDirection.Vertical
+espLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+local grabContainer = Instance.new("Frame", panelList)
+grabContainer.Size = UDim2.new(1,0,0,200)
+grabContainer.BackgroundTransparency = 1
+grabContainer.Visible = false
+local grabLayout = Instance.new("UIListLayout", grabContainer)
+grabLayout.Padding = UDim.new(0,5)
+grabLayout.FillDirection = Enum.FillDirection.Vertical
+grabLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+local spawnContainer = Instance.new("Frame", panelList)
+spawnContainer.Size = UDim2.new(1,0,0,190)
+spawnContainer.BackgroundTransparency = 1
+spawnContainer.Visible = false
+local spawnLayout = Instance.new("UIListLayout", spawnContainer)
+spawnLayout.Padding = UDim.new(0,5)
+spawnLayout.FillDirection = Enum.FillDirection.Vertical
+spawnLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+local bringContainer = Instance.new("Frame", panelList)
+bringContainer.Size = UDim2.new(1,0,0,260)
+bringContainer.BackgroundTransparency = 1
+bringContainer.Visible = false
+local bringLayout = Instance.new("UIListLayout", bringContainer)
+bringLayout.Padding = UDim.new(0,5)
+bringLayout.FillDirection = Enum.FillDirection.Vertical
+bringLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+local reachContainer = Instance.new("Frame", panelList)
+reachContainer.Size = UDim2.new(1,0,0,280)
+reachContainer.BackgroundTransparency = 1
+reachContainer.Visible = false
+local reachLayout = Instance.new("UIListLayout", reachContainer)
+reachLayout.Padding = UDim.new(0,5)
+reachLayout.FillDirection = Enum.FillDirection.Vertical
+reachLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+local soonContainer = Instance.new("Frame", panelList)
+soonContainer.Size = UDim2.new(1,0,0,150)
+soonContainer.BackgroundTransparency = 1
+soonContainer.Visible = false
+local soonLayout = Instance.new("UIListLayout", soonContainer)
+soonLayout.Padding = UDim.new(0,5)
+soonLayout.FillDirection = Enum.FillDirection.Vertical
+soonLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+local function addToggleBtn(parent, offTxt, onTxt, callback, onColor)
+	local b = Instance.new("TextButton", parent)
+	b.Size = UDim2.new(1,0,0,30)
+	b.Text = offTxt
+	b.BackgroundColor3 = DARK3
+	b.TextColor3 = WHITE
+	b.TextSize = 11
+	b.Font = Enum.Font.GothamBold
+	b.AutoButtonColor = false
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+	local s = Instance.new("UIStroke", b)
+	s.Color = Color3.fromRGB(55,55,65)
+	s.Thickness = 1
+	local on = false
+	b.MouseButton1Click:Connect(function()
+		on = not on
+		if on then b.Text = onTxt b.BackgroundColor3 = onColor or ORANGE b.TextColor3 = Color3.new(0,0,0)
+		else b.Text = offTxt b.BackgroundColor3 = DARK3 b.TextColor3 = WHITE end
+		callback(on)
+	end)
+	return b
+end
+local function addActionBtn(parent, txt, callback, color)
+	local b = Instance.new("TextButton", parent)
+	b.Size = UDim2.new(1,0,0,34)
+	b.Text = txt
+	b.BackgroundColor3 = color or ORANGE
+	b.TextColor3 = Color3.new(0,0,0)
+	b.TextSize = 12
+	b.Font = Enum.Font.GothamBold
+	b.AutoButtonColor = false
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+	-- Efek tekan
+	b.MouseButton1Down:Connect(function() TweenService:Create(b, TweenInfo.new(0.1), {Size = UDim2.new(1, -4, 0, 32)}):Play() end)
+	b.MouseButton1Up:Connect(function() TweenService:Create(b, TweenInfo.new(0.1), {Size = UDim2.new(1, 0, 0, 34)}):Play() end)
+	b.MouseButton1Click:Connect(callback)
+	return b
+end
+local function addSlider(parent, labelText, defaultVal, minVal, maxVal, step, callback)
+	local frame = Instance.new("Frame", parent)
+	frame.Size = UDim2.new(1,0,0,32)
+	frame.BackgroundColor3 = DARK3
+	frame.BorderSizePixel = 0
+	Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 8)
+	local label = Instance.new("TextLabel", frame)
+	label.Size = UDim2.new(0, 100, 0, 32)
+	label.Position = UDim2.new(0, 8, 0, 0)
+	label.BackgroundTransparency = 1
+	label.Text = labelText
+	label.TextColor3 = WHITE
+	label.TextSize = 11
+	label.Font = Enum.Font.GothamBold
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	local minus = Instance.new("TextButton", frame)
+	minus.Size = UDim2.new(0, 28, 0, 22)
+	minus.Position = UDim2.new(1, -92, 0, 5)
+	minus.Text = "-"
+	minus.BackgroundColor3 = Color3.fromRGB(60,60,70)
+	minus.TextColor3 = WHITE
+	minus.TextSize = 14
+	minus.Font = Enum.Font.GothamBold
+	Instance.new("UICorner", minus).CornerRadius = UDim.new(0, 6)
+	local valLabel = Instance.new("TextLabel", frame)
+	valLabel.Size = UDim2.new(0, 32, 0, 32)
+	valLabel.Position = UDim2.new(1, -64, 0, 0)
+	valLabel.BackgroundTransparency = 1
+	valLabel.Text = tostring(defaultVal)
+	valLabel.TextColor3 = ORANGE
+	valLabel.TextSize = 12
+	valLabel.Font = Enum.Font.GothamBlack
+	local plus = Instance.new("TextButton", frame)
+	plus.Size = UDim2.new(0, 28, 0, 22)
+	plus.Position = UDim2.new(1, -32, 0, 5)
+	plus.Text = "+"
+	plus.BackgroundColor3 = ORANGE
+	plus.TextColor3 = Color3.new(0,0,0)
+	plus.TextSize = 14
+	plus.Font = Enum.Font.GothamBold
+	Instance.new("UICorner", plus).CornerRadius = UDim.new(0, 6)
+	local val = defaultVal
+	local function update()
+		valLabel.Text = tostring(val)
+		callback(val)
+	end
+	minus.MouseButton1Click:Connect(function()
+		val = math.max(minVal, val - step)
+		update()
+	end)
+	plus.MouseButton1Click:Connect(function()
+		val = math.min(maxVal, val + step)
+		update()
+	end)
+	return frame
+end
+local function addInfoBox(parent, txt, color)
+	local f = Instance.new("Frame", parent)
+	f.Size = UDim2.new(1,0,0,28)
+	f.BackgroundColor3 = Color3.fromRGB(35,35,45)
+	f.BorderSizePixel = 0
+	Instance.new("UICorner", f).CornerRadius = UDim.new(0, 8)
+	local s = Instance.new("UIStroke", f)
+	s.Color = color or Color3.fromRGB(60,60,70)
+	s.Thickness = 1
+	local l = Instance.new("TextLabel", f)
+	l.Size = UDim2.new(1,-12,1,0)
+	l.Position = UDim2.new(0,6,0,0)
+	l.BackgroundTransparency = 1
+	l.Text = txt
+	l.TextColor3 = GRAY
+	l.TextSize = 11
+	l.Font = Enum.Font.Gotham
+	l.TextXAlignment = Enum.TextXAlignment.Left
+	l.TextWrapped = true
+	return f, l
+end
+
+-- === SC 1: ESP - DIPERBAGUS ===
+local espInfo, espInfoLabel = addInfoBox(espContainer, IS_ID and "💡 Nyalain yang lu butuh aja, biar gak lag" or "💡 Only turn on what you need", CYAN)
+addToggleBtn(espContainer, "👤  " .. T.nameOff, "👤  " .. T.nameOn, function(on) espNameOn = on refreshESP() end, CYAN)
+addToggleBtn(espContainer, "❤️  " .. T.hpOff, "❤️  " .. T.hpOn, function(on) espHealthOn = on refreshESP() end, GREEN)
+addToggleBtn(espContainer, "🖼️  " .. T.avaOff, "🖼️  " .. T.avaOn, function(on) espAvatarOn = on refreshESP() end, Color3.fromRGB(255, 150, 200))
+addToggleBtn(espContainer, "✨  " .. T.glowOff, "✨  " .. T.glowOn, function(on) espGlowOn = on refreshESP() end, ORANGE)
+addToggleBtn(espContainer, "📏  " .. T.distOff, "📏  " .. T.distOn, function(on) espDistOn = on refreshESP() end, Color3.fromRGB(255, 220, 0))
+addToggleBtn(espContainer, "⬜  " .. T.boxOff, "⬜  " .. T.boxOn, function(on) espBoxOn = on refreshESP() end, CYAN)
+addToggleBtn(espContainer, "☠️  " .. T.voidOff, "☠️  " .. T.voidOn, function(on)
+	espVoidOn = on
+	if on then refreshVoid() makeVoidFloor()
+	else clearVoid() clearVoidFloor() end
+end, RED)
+
+-- === SC 2: GRAB - DIPERBAGUS ===
+local function getHRP()
+	local c = LP.Character
+	return c and c:FindFirstChild("HumanoidRootPart")
+end
+local cachedTools = {}
+local function isValidGroundTool(tool)
+	if not tool:IsA("Tool") then return false end
+	if not tool:IsDescendantOf(workspace) then return false end
+	local par = tool.Parent
+	if par then
+		if par:IsA("Backpack") then return false end
+		if par:IsA("Model") and par:FindFirstChildOfClass("Humanoid") then return false end
+	end
+	local handle = tool:FindFirstChild("Handle")
+	if handle and handle:IsA("BasePart") then
+		local hrp = getHRP()
+		if hrp and handle.Position.Y > hrp.Position.Y + 10 then return false end
+	end
+	return true
+end
+local function rebuildCache()
+	table.clear(cachedTools)
+	for _, obj in pairs(workspace:GetDescendants()) do
+		if obj:IsA("Tool") and isValidGroundTool(obj) then cachedTools[obj] = true end
+	end
+end
+rebuildCache()
+workspace.DescendantAdded:Connect(function(obj)
+	if obj:IsA("Tool") then
+		task.defer(function()
+			if isValidGroundTool(obj) then
+				cachedTools[obj] = true
+				if autoGrabOn then
+					local hrp = getHRP()
+					if hrp and firetouchinterest then
+						local h = obj:FindFirstChild("Handle")
+						if h then firetouchinterest(hrp, h, 0) firetouchinterest(hrp, h, 1) end
+					end
+				end
+			end
+		end)
+	end
+end)
+workspace.DescendantRemoving:Connect(function(obj)
+	if cachedTools[obj] then cachedTools[obj] = nil end
+end)
+local function grabAllTools()
+	local hrp = getHRP()
+	if not hrp then return 0 end
+	if not firetouchinterest then return 0 end
+	local count = 0
+	for tool in pairs(cachedTools) do count += 1 end
+	if count == 0 then rebuildCache() end
+	local grabbed = 0
+	for tool in pairs(cachedTools) do
+		local handle = tool:FindFirstChild("Handle")
+		if handle and tool:IsDescendantOf(workspace) then
+			firetouchinterest(hrp, handle, 0)
+			firetouchinterest(hrp, handle, 1)
+			grabbed += 1
+			cachedTools[tool] = nil
+		else
+			cachedTools[tool] = nil
+		end
+	end
+	return grabbed
+end
+local grabInfoBox, grabInfo = addInfoBox(grabContainer, IS_ID and "🧲 Tools di tanah: -" or "🧲 Tools on ground: -", ORANGE)
+grabInfo.TextColor3 = WHITE
+addActionBtn(grabContainer, T.grabBtn, function()
+	local n = grabAllTools()
+	if n == 0 then grabInfo.Text = IS_ID and "Gak ada tools di tanah!" or "No tools on ground!"
+	else grabInfo.Text = (IS_ID and "Diambil: " or "Grabbed: ") .. n .. " tools! 🔥" end
+end, ORANGE)
+addToggleBtn(grabContainer, T.grabAutoOff, T.grabAutoOn, function(on)
+	autoGrabOn = on
+	if on then grabAllTools() end
+end, ORANGE)
+local grabTip = Instance.new("TextLabel", grabContainer)
+grabTip.Size = UDim2.new(1,0,0,28)
+grabTip.BackgroundTransparency = 1
+grabTip.Text = IS_ID and "Auto Grab ON = tools baru jatuh\nlangsung masuk tas lu" or "Auto Grab ON = new tools\ninstantly go to your bag"
+grabTip.TextColor3 = GRAY
+grabTip.TextSize = 11
+grabTip.Font = Enum.Font.Gotham
+grabTip.TextWrapped = true
+task.spawn(function()
+	while true do
+		task.wait(1)
+		local c = 0
+		for _ in pairs(cachedTools) do c += 1 end
+		local bp = LP:FindFirstChildOfClass("Backpack")
+		local inBp = bp and #bp:GetChildren() or 0
+		if IS_ID then grabInfo.Text = "🧲 Tanah: " .. c .. "  |  Tas: " .. inBp
+		else grabInfo.Text = "🧲 Ground: " .. c .. "  |  Bag: " .. inBp end
+	end
+end)
+
+-- === SC 3: SPAWNPOINT - CUMA IJO IJO, GAK ADA TULISAN ===
+local spawnInfoBox, spawnInfo = addInfoBox(spawnContainer, IS_ID and "Belum ada Spawnpoint" or "No Spawnpoint yet", GREEN)
+spawnInfo.TextColor3 = WHITE
+local function formatPos(pos)
+	return string.format("X: %d  Y: %d  Z: %d", math.floor(pos.X), math.floor(pos.Y), math.floor(pos.Z))
+end
+local function makePart(name, shape, size, color, transparency, material)
+	local p = Instance.new("Part")
+	p.Name = name
+	if shape then p.Shape = shape end
+	p.Size = size
+	p.Color = color
+	p.Transparency = transparency
+	p.Material = material or Enum.Material.Neon
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Massless = true
+	return p
+end
+local function makeMarker(cf)
+	if spawnMarkerAnimConn then pcall(function() spawnMarkerAnimConn:Disconnect() end) spawnMarkerAnimConn = nil end
+	if spawnMarker then pcall(function() spawnMarker:Destroy() end) spawnMarker = nil end
+	local feetPos = cf.Position + Vector3.new(0, -3, 0)
+	local folder = Instance.new("Folder")
+	folder.Name = "XVvanNX_SpawnMarker"
+	folder.Parent = workspace
+	spawnMarker = folder
+	-- CUMA IJO: 3 lingkaran di kaki
+	local outer = makePart("Outer", Enum.PartType.Cylinder, Vector3.new(0.2, 10, 10), GREEN, 0.6, Enum.Material.Neon)
+	outer.CFrame = CFrame.new(feetPos.X, feetPos.Y + 0.1, feetPos.Z) * CFrame.Angles(0, 0, math.rad(90))
+	outer.Parent = folder
+	local mid = makePart("Mid", Enum.PartType.Cylinder, Vector3.new(0.25, 7, 7), GREEN, 0.2, Enum.Material.Neon)
+	mid.CFrame = CFrame.new(feetPos.X, feetPos.Y + 0.15, feetPos.Z) * CFrame.Angles(0, 0, math.rad(90))
+	mid.Parent = folder
+	local inner = makePart("Inner", Enum.PartType.Cylinder, Vector3.new(0.3, 4.5, 4.5), GREEN_LIGHT, 0.05, Enum.Material.Neon)
+	inner.CFrame = CFrame.new(feetPos.X, feetPos.Y + 0.2, feetPos.Z) * CFrame.Angles(0, 0, math.rad(90))
+	inner.Parent = folder
+	-- Bola ijo terang di tengah kaki
+	local core = makePart("Core", Enum.PartType.Ball, Vector3.new(1.1, 1.1, 1.1), GREEN_LIGHT, 0, Enum.Material.Neon)
+	core.CFrame = CFrame.new(feetPos.X, feetPos.Y + 0.7, feetPos.Z)
+	core.Parent = folder
+	-- 2 cincin ijo melayang muter
+	local ring1 = makePart("Ring1", Enum.PartType.Cylinder, Vector3.new(0.15, 5, 5), GREEN, 0.3, Enum.Material.Neon)
+	ring1.CFrame = CFrame.new(feetPos.X, feetPos.Y + 2.2, feetPos.Z) * CFrame.Angles(0, 0, math.rad(90))
+	ring1.Parent = folder
+	local ring2 = makePart("Ring2", Enum.PartType.Cylinder, Vector3.new(0.15, 3.5, 3.5), GREEN_LIGHT, 0.2, Enum.Material.Neon)
+	ring2.CFrame = CFrame.new(feetPos.X, feetPos.Y + 3.5, feetPos.Z) * CFrame.Angles(0, 0, math.rad(90))
+	ring2.Parent = folder
+	-- Tiang cahaya ijo 2 lapis
+	local beamOuter = makePart("BeamOuter", nil, Vector3.new(1.3, 12, 1.3), GREEN, 0.8, Enum.Material.Neon)
+	beamOuter.CFrame = CFrame.new(feetPos.X, feetPos.Y + 6, feetPos.Z)
+	beamOuter.Parent = folder
+	local beamInner = makePart("BeamInner", nil, Vector3.new(0.4, 12, 0.4), GREEN_LIGHT, 0.25, Enum.Material.Neon)
+	beamInner.CFrame = CFrame.new(feetPos.X, feetPos.Y + 6, feetPos.Z)
+	beamInner.Parent = folder
+	-- 4 titik ijo kecil di sudut
+	for i = 0, 3 do
+		local angle = math.rad(i * 90 + 45)
+		local ox = math.cos(angle) * 4
+		local oz = math.sin(angle) * 4
+		local dot = makePart("Dot"..i, Enum.PartType.Ball, Vector3.new(0.6, 0.6, 0.6), GREEN_LIGHT, 0, Enum.Material.Neon)
+		dot.CFrame = CFrame.new(feetPos.X + ox, feetPos.Y + 0.4, feetPos.Z + oz)
+		dot.Parent = folder
+	end
+	-- Cahaya ijo
+	local lightPart = makePart("LightAnchor", Enum.PartType.Ball, Vector3.new(0.5, 0.5, 0.5), GREEN, 1, Enum.Material.SmoothPlastic)
+	lightPart.CFrame = CFrame.new(feetPos.X, feetPos.Y + 1, feetPos.Z)
+	lightPart.Parent = folder
+	local light = Instance.new("PointLight", lightPart)
+	light.Color = GREEN
+	light.Brightness = 2
+	light.Range = 18
+	-- Partikel ijo naik - CUMA IJO, gak ada tulisan
+	local emitterPart = makePart("ParticleAnchor", Enum.PartType.Ball, Vector3.new(0.5, 0.5, 0.5), GREEN, 1, Enum.Material.SmoothPlastic)
+	emitterPart.CFrame = CFrame.new(feetPos.X, feetPos.Y + 0.3, feetPos.Z)
+	emitterPart.Parent = folder
+	local emitter = Instance.new("ParticleEmitter", emitterPart)
+	emitter.Texture = "rbxassetid://243098098"
+	emitter.Color = ColorSequence.new(GREEN, GREEN_LIGHT)
+	emitter.Size = NumberSequence.new{NumberSequenceKeypoint.new(0, 0.4), NumberSequenceKeypoint.new(1, 0)}
+	emitter.Transparency = NumberSequence.new{NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1)}
+	emitter.Rate = 25
+	emitter.Lifetime = NumberRange.new(0.8, 1.5)
+	emitter.Speed = NumberRange.new(3, 6)
+	emitter.VelocitySpread = 0.5
+	emitter.EmissionDirection = Enum.NormalId.Top
+	emitter.SpreadAngle = Vector2.new(5, 5)
+	emitter.LightEmission = 1
+	-- ANIMASI: denyut + muter + naik turun, SEMUA IJO
+	local startTime = tick()
+	spawnMarkerAnimConn = RunService.Heartbeat:Connect(function()
+		if not folder.Parent then spawnMarkerAnimConn:Disconnect() return end
+		local t = tick() - startTime
+		local pulse = 1 + math.sin(t * 3) * 0.08
+		outer.Size = Vector3.new(0.2, 10 * pulse, 10 * pulse)
+		outer.Transparency = 0.6 + math.sin(t * 3) * 0.1
+		mid.Size = Vector3.new(0.25, 7 * (1 + math.sin(t * 3 + 1) * 0.05), 7 * (1 + math.sin(t * 3 + 1) * 0.05))
+		local rot = t * 1.5
+		ring1.CFrame = CFrame.new(feetPos.X, feetPos.Y + 2.2 + math.sin(t * 2) * 0.3, feetPos.Z) * CFrame.Angles(0, 0, math.rad(90)) * CFrame.Angles(0, rot, 0)
+		ring2.CFrame = CFrame.new(feetPos.X, feetPos.Y + 3.5 + math.cos(t * 2) * 0.3, feetPos.Z) * CFrame.Angles(0, 0, math.rad(90)) * CFrame.Angles(0, -rot, 0)
+		core.CFrame = CFrame.new(feetPos.X, feetPos.Y + 0.7 + math.sin(t * 4) * 0.3, feetPos.Z)
+		core.Transparency = math.abs(math.sin(t * 4)) * 0.3
+		beamOuter.Transparency = 0.8 + math.sin(t * 2) * 0.08
+		beamInner.Transparency = 0.25 + math.sin(t * 2 + 1) * 0.1
+		light.Brightness = 2 + math.sin(t * 3) * 0.5
+	end)
+	outer.Size = Vector3.new(0.2, 0.5, 0.5)
+	mid.Size = Vector3.new(0.25, 0.5, 0.5)
+	TweenService:Create(outer, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = Vector3.new(0.2, 10, 10)}):Play()
+	TweenService:Create(mid, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = Vector3.new(0.25, 7, 7)}):Play()
+end
+local function saveSpawnpoint()
+	local hrp = getHRP()
+	if not hrp then
+		spawnInfo.Text = IS_ID and "Gagal! Karakter belum spawn" or "Failed! Character not spawned"
+		return
+	end
+	savedCFrame = hrp.CFrame
+	savedPosText = formatPos(hrp.Position)
+	spawnInfo.Text = "✅ " .. savedPosText
+	spawnInfo.TextColor3 = GREEN
+	makeMarker(savedCFrame)
+	if not spawnpointOn then spawnpointOn = true end
+end
+local function teleportToSpawnpoint()
+	if not savedCFrame then
+		spawnInfo.Text = IS_ID and "Belum ada Spawnpoint!" or "No Spawnpoint!"
+		return
+	end
+	local hrp = getHRP()
+	if hrp then
+		hrp.CFrame = savedCFrame + Vector3.new(0, 2, 0)
+		spawnInfo.Text = "➡️ " .. savedPosText
+		spawnInfo.TextColor3 = GREEN
+	end
+end
+local function clearSpawnpoint()
+	savedCFrame = nil
+	savedPosText = "-"
+	if spawnMarkerAnimConn then pcall(function() spawnMarkerAnimConn:Disconnect() end) spawnMarkerAnimConn = nil end
+	if spawnMarker then pcall(function() spawnMarker:Destroy() end) spawnMarker = nil end
+	spawnInfo.Text = IS_ID and "Spawnpoint dihapus" or "Spawnpoint cleared"
+	spawnInfo.TextColor3 = WHITE
+end
+local function onSpawned(char)
+	task.spawn(function()
+		local hrp = char:WaitForChild("HumanoidRootPart", 5)
+		if not hrp then return end
+		task.wait(0.1)
+		if spawnpointOn and savedCFrame then
+			hrp.CFrame = savedCFrame + Vector3.new(0, 2, 0)
+			task.wait(0.5)
+			if spawnpointOn and savedCFrame then
+				local hrp2 = char:FindFirstChild("HumanoidRootPart")
+				if hrp2 and (hrp2.Position - savedCFrame.Position).Magnitude > 10 then
+					hrp2.CFrame = savedCFrame + Vector3.new(0, 2, 0)
+				end
+			end
+		end
+	end)
+end
+LP.CharacterAdded:Connect(onSpawned)
+if LP.Character then onSpawned(LP.Character) end
+addActionBtn(spawnContainer, T.spawnSave, function() saveSpawnpoint() end, GREEN)
+addToggleBtn(spawnContainer, T.spawnOnOff, T.spawnOnOn, function(on)
+	spawnpointOn = on
+	if on and not savedCFrame then
+		spawnInfo.Text = IS_ID and "ON, tapi belum Save!" or "ON, but no Save!"
+	elseif on and savedCFrame then
+		spawnInfo.Text = "✅ " .. savedPosText
+		spawnInfo.TextColor3 = GREEN
+	else
+		spawnInfo.Text = IS_ID and "Spawnpoint OFF" or "Spawnpoint OFF"
+		spawnInfo.TextColor3 = WHITE
+	end
+end, GREEN)
+addActionBtn(spawnContainer, T.spawnTeleport, function() teleportToSpawnpoint() end, CYAN)
+addActionBtn(spawnContainer, T.spawnClear, function() clearSpawnpoint() end, Color3.fromRGB(255, 100, 100))
+
+-- === SC 4: LOOP BRING - DIPERBAGUS ===
+local bringInfoBox, bringInfo = addInfoBox(bringContainer, IS_ID and "Pencet nama player buat Bring" or "Tap a player name to Bring", Color3.fromRGB(255, 100, 200))
+bringInfo.TextColor3 = WHITE
+local function bringOnePlayer(targetPlayer)
+	local myHRP = getHRP()
+	if not myHRP then return end
+	local char = targetPlayer.Character
+	if not char then return end
+	local targetHRP = char:FindFirstChild("HumanoidRootPart")
+	if not targetHRP then return end
+	local frontPos = myHRP.CFrame * CFrame.new(0, 1, -4)
+	pcall(function()
+		targetHRP.CFrame = frontPos
+		targetHRP.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+		targetHRP.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+	end)
+	if firetouchinterest then
+		pcall(function()
+			firetouchinterest(myHRP, targetHRP, 0)
+			firetouchinterest(myHRP, targetHRP, 1)
+		end)
+	end
+end
+RunService.Heartbeat:Connect(function()
+	if not loopBringOn then return end
+	local myHRP = getHRP()
+	if not myHRP then return end
+	local i = 0
+	for targetPlayer in pairs(bringTargets) do
+		if targetPlayer and targetPlayer.Parent then
+			local char = targetPlayer.Character
+			if char then
+				local targetHRP = char:FindFirstChild("HumanoidRootPart")
+				if targetHRP then
+					local offset = CFrame.new(0, 1, -4)
+					if i == 1 then offset = CFrame.new(-3, 1, -3)
+					elseif i == 2 then offset = CFrame.new(3, 1, -3)
+					elseif i == 3 then offset = CFrame.new(-5, 1, 0)
+					elseif i == 4 then offset = CFrame.new(5, 1, 0)
+					elseif i > 4 then offset = CFrame.new(math.random(-6, 6), 1, -6) end
+					pcall(function()
+						targetHRP.CFrame = myHRP.CFrame * offset
+						targetHRP.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+						targetHRP.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+					end)
+				end
+			end
+			i += 1
+		else
+			bringTargets[targetPlayer] = nil
+		end
+	end
+end)
+local function updateBringInfo()
+	local count = 0
+	for _ in pairs(bringTargets) do count += 1 end
+	if count == 0 then
+		bringInfo.Text = IS_ID and "Pencet nama player buat Bring" or "Tap a player name to Bring"
+	else
+		bringInfo.Text = "🧲 Di-Bring: " .. count .. " player"
+		bringInfo.TextColor3 = GREEN
+	end
+end
+local playerListFrame = Instance.new("Frame", bringContainer)
+playerListFrame.Size = UDim2.new(1,0,0,120)
+playerListFrame.BackgroundTransparency = 1
+local playerListScroll = Instance.new("ScrollingFrame", playerListFrame)
+playerListScroll.Size = UDim2.new(1,0,1,0)
+playerListScroll.BackgroundColor3 = DARK3
+playerListScroll.BorderSizePixel = 0
+playerListScroll.ScrollBarThickness = 4
+playerListScroll.ScrollBarImageColor3 = ORANGE
+playerListScroll.CanvasSize = UDim2.new(0,0,0,0)
+playerListScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+Instance.new("UICorner", playerListScroll).CornerRadius = UDim.new(0, 8)
+local playerListLayout = Instance.new("UIListLayout", playerListScroll)
+playerListLayout.Padding = UDim.new(0,4)
+playerListLayout.FillDirection = Enum.FillDirection.Vertical
+playerListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+local function setBringButtonState(btn, isBringing, playerName)
+	if isBringing then
+		btn.Text = "✅  " .. playerName
+		btn.BackgroundColor3 = GREEN
+		btn.TextColor3 = Color3.new(0,0,0)
+	else
+		btn.Text = "👤  " .. playerName
+		btn.BackgroundColor3 = DARK3
+		btn.TextColor3 = WHITE
+	end
+end
+local function refreshPlayerList()
+	for _, b in pairs(bringButtons) do pcall(function() b:Destroy() end) end
+	bringButtons = {}
+	for _, p in pairs(Players:GetPlayers()) do
+		if p == LP then continue end
+		local btn = Instance.new("TextButton", playerListScroll)
+		btn.Size = UDim2.new(1,-8,0,28)
+		btn.TextSize = 11
+		btn.Font = Enum.Font.GothamBold
+		btn.AutoButtonColor = false
+		Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+		setBringButtonState(btn, bringTargets[p] ~= nil, p.DisplayName .. " (@" .. p.Name .. ")")
+		bringButtons[p] = btn
+		btn.MouseButton1Click:Connect(function()
+			if bringTargets[p] then
+				bringTargets[p] = nil
+				setBringButtonState(btn, false, p.DisplayName .. " (@" .. p.Name .. ")")
+			else
+				bringTargets[p] = true
+				setBringButtonState(btn, true, p.DisplayName .. " (@" .. p.Name .. ")")
+				if not loopBringOn then
+					loopBringOn = true
+					bringInfo.Text = "Loop auto ON, Bring " .. p.Name
+					bringInfo.TextColor3 = GREEN
+				end
+				bringOnePlayer(p)
+			end
+			updateBringInfo()
+		end)
+	end
+	if #Players:GetPlayers() <= 1 then
+		local empty = Instance.new("TextLabel", playerListScroll)
+		empty.Size = UDim2.new(1,-8,0,24)
+		empty.BackgroundTransparency = 1
+		empty.Text = IS_ID and "Gak ada player lain" or "No other players"
+		empty.TextColor3 = GRAY
+		empty.TextSize = 11
+		empty.Font = Enum.Font.Gotham
+	end
+end
+addToggleBtn(bringContainer, T.bringLoopOff, T.bringLoopOn, function(on)
+	loopBringOn = on
+	if on then bringInfo.Text = IS_ID and "Loop ON - Target stay di depan lu" or "Loop ON - Targets stay in front" bringInfo.TextColor3 = GREEN
+	else bringInfo.Text = IS_ID and "Loop OFF" or "Loop OFF" bringInfo.TextColor3 = WHITE end
+end, Color3.fromRGB(255, 100, 200))
+addActionBtn(bringContainer, T.bringAll, function()
+	for _, p in pairs(Players:GetPlayers()) do if p ~= LP then bringTargets[p] = true end end
+	loopBringOn = true
+	refreshPlayerList()
+	updateBringInfo()
+	bringInfo.Text = IS_ID and "Bring Semua!" or "Bringing All!"
+end, CYAN)
+addActionBtn(bringContainer, T.bringStop, function()
+	table.clear(bringTargets)
+	loopBringOn = false
+	refreshPlayerList()
+	updateBringInfo()
+	bringInfo.Text = IS_ID and "Semua Bring dihentikan" or "All Bring stopped"
+end, Color3.fromRGB(255, 100, 100))
+addActionBtn(bringContainer, T.bringRefresh, function() refreshPlayerList() updateBringInfo() end, DARK3)
+refreshPlayerList()
+Players.PlayerAdded:Connect(function() task.wait(0.5) refreshPlayerList() end)
+Players.PlayerRemoving:Connect(function(p)
+	if bringTargets[p] then bringTargets[p] = nil end
+	if bringButtons[p] then pcall(function() bringButtons[p]:Destroy() end) bringButtons[p] = nil end
+	task.wait(0.2) refreshPlayerList() updateBringInfo()
+end)
+
+-- === SC 5: REACH SWORD - DIPERBAGUS + ANTI FLING ===
+local reachInfoBox, reachInfo = addInfoBox(reachContainer, IS_ID and "Pegang pedang dulu, baru ON" or "Hold a sword first, then ON", RED)
+reachInfo.TextColor3 = WHITE
+local function getEquippedTool()
+	local char = LP.Character
+	if not char then return nil end
+	for _, obj in pairs(char:GetChildren()) do if obj:IsA("Tool") then return obj end end
+	return nil
+end
+local function applyDamageToTool(tool)
+	if not tool then return end
+	for _, v in pairs(tool:GetDescendants()) do
+		if v:IsA("NumberValue") or v:IsA("IntValue") then
+			local n = string.lower(v.Name)
+			if n == "damage" or n == "dmg" or n == "power" or n == "attack" then pcall(function() v.Value = reachDamage end) end
+		end
+	end
+	pcall(function()
+		if tool:GetAttribute("Damage") ~= nil then tool:SetAttribute("Damage", reachDamage) end
+		if tool:GetAttribute("Dmg") ~= nil then tool:SetAttribute("Dmg", reachDamage) end
+	end)
+end
+local function createReachPart(handle)
+	if reachPart then pcall(function() reachPart:Destroy() end) reachPart = nil end
+	local part = Instance.new("Part")
+	part.Name = "XVvanNX_ReachHitbox"
+	part.Size = Vector3.new(reachWidth, reachHeight, reachDistance)
+	part.Transparency = reachShowOn and 0.6 or 1
+	part.Color = RED
+	part.Material = Enum.Material.Neon
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.Massless = true
+	part.Anchored = true
+	part.CastShadow = false
+	part.Parent = workspace
+	reachPart = part
+	pcall(function() reachPart.CFrame = handle.CFrame * CFrame.new(0, 0, -reachDistance / 2) end)
+	return part
+end
+local function updateReachPart()
+	if not reachPart or not reachPart.Parent then return end
+	pcall(function()
+		reachPart.Size = Vector3.new(reachWidth, reachHeight, reachDistance)
+		reachPart.Transparency = reachShowOn and 0.6 or 1
+		local tool = getEquippedTool()
+		if tool then
+			local handle = tool:FindFirstChild("Handle")
+			if handle then reachPart.CFrame = handle.CFrame * CFrame.new(0, 0, -reachDistance / 2) end
+		end
+	end)
+end
+RunService.Heartbeat:Connect(function()
+	if not reachOn then return end
+	local tool = getEquippedTool()
+	if not tool then
+		if reachPart then pcall(function() reachPart:Destroy() end) reachPart = nil end
+		return
+	end
+	local handle = tool:FindFirstChild("Handle")
+	if not handle then return end
+	if not reachPart or not reachPart.Parent then
+		createReachPart(handle)
+		applyDamageToTool(tool)
+	else
+		updateReachPart()
+	end
+	if firetouchinterest then
+		local myHRP = getHRP()
+		if not myHRP then return end
+		for _, p in pairs(Players:GetPlayers()) do
+			if p == LP then continue end
+			local char = p.Character
+			if not char then continue end
+			local targetHRP = char:FindFirstChild("HumanoidRootPart")
+			local targetHum = char:FindFirstChildOfClass("Humanoid")
+			if not targetHRP or not targetHum or targetHum.Health <= 0 then continue end
+			local dist = (myHRP.Position - targetHRP.Position).Magnitude
+			if dist <= reachDistance then
+				pcall(function()
+					firetouchinterest(handle, targetHRP, 0)
+					firetouchinterest(handle, targetHRP, 1)
+				end)
+				pcall(function() tool:Activate() end)
+			end
+		end
+	end
+end)
+addToggleBtn(reachContainer, T.reachOff, T.reachOn, function(on)
+	reachOn = on
+	if on then
+		local tool = getEquippedTool()
+		if tool then
+			reachInfo.Text = "🗡️ " .. tool.Name .. " | Jarak: " .. reachDistance .. " | Dmg: " .. reachDamage
+			reachInfo.TextColor3 = GREEN
+			applyDamageToTool(tool)
+		else
+			reachInfo.Text = IS_ID and "Gak pegang pedang!" or "No sword!"
+			reachInfo.TextColor3 = Color3.fromRGB(255, 220, 0)
+		end
+	else
+		reachInfo.Text = IS_ID and "Reach OFF" or "Reach OFF"
+		reachInfo.TextColor3 = WHITE
+		if reachPart then pcall(function() reachPart:Destroy() end) reachPart = nil end
+	end
+end, RED)
+addToggleBtn(reachContainer, T.reachShowOff, T.reachShowOn, function(on)
+	reachShowOn = on
+	if reachPart then reachPart.Transparency = on and 0.6 or 1 end
+end, Color3.fromRGB(255, 100, 100))
+addSlider(reachContainer, IS_ID and "🎯 Jarak Hit" or "🎯 Hit Distance", 15, 5, 100, 5, function(v)
+	reachDistance = v
+	if reachOn then reachInfo.Text = "Jarak: " .. v .. " studs" end
+	updateReachPart()
+end)
+addSlider(reachContainer, IS_ID and "↔️ Lebar Hitbox" or "↔️ Hitbox Width", 10, 2, 50, 2, function(v)
+	reachWidth = v
+	if reachOn then reachInfo.Text = "Lebar: " .. v end
+	updateReachPart()
+end)
+addSlider(reachContainer, IS_ID and "↕️ Besar Hitbox" or "↕️ Hitbox Size", 10, 2, 50, 2, function(v)
+	reachHeight = v
+	if reachOn then reachInfo.Text = "Besar: " .. v end
+	updateReachPart()
+end)
+addSlider(reachContainer, "💥 Damage", 50, 10, 1000, 10, function(v)
+	reachDamage = v
+	local tool = getEquippedTool()
+	if tool then applyDamageToTool(tool) end
+	if reachOn then reachInfo.Text = "Damage: " .. v end
+end)
+addActionBtn(reachContainer, IS_ID and "🔄  TERAPKAN KE PEDANG" or "🔄  APPLY TO SWORD", function()
+	local tool = getEquippedTool()
+	if tool then
+		applyDamageToTool(tool)
+		updateReachPart()
+		reachInfo.Text = "✅ " .. tool.Name .. " | " .. reachDistance .. " | " .. reachWidth .. "x" .. reachHeight .. " | " .. reachDamage
+		reachInfo.TextColor3 = GREEN
+	else
+		reachInfo.Text = IS_ID and "Gak ada pedang!" or "No sword!"
+	end
+end, CYAN)
+LP.CharacterAdded:Connect(function(char)
+	char.ChildAdded:Connect(function(obj)
+		if reachOn and obj:IsA("Tool") then task.wait(0.2) applyDamageToTool(obj) end
+	end)
+end)
+if LP.Character then
+	LP.Character.ChildAdded:Connect(function(obj)
+		if reachOn and obj:IsA("Tool") then task.wait(0.2) applyDamageToTool(obj) end
+	end)
+end
+
+-- === SC 6: COMING SOON ===
+local soonBig = Instance.new("TextLabel", soonContainer)
+soonBig.Size = UDim2.new(1,0,0,48)
+soonBig.BackgroundTransparency = 1
+soonBig.Text = "🔜"
+soonBig.TextSize = 36
+soonBig.Font = Enum.Font.GothamBlack
+soonBig.TextColor3 = WHITE
+local soonText = Instance.new("TextLabel", soonContainer)
+soonText.Size = UDim2.new(1,0,0,24)
+soonText.BackgroundTransparency = 1
+soonText.Text = "COMING SOON"
+soonText.TextColor3 = ORANGE
+soonText.TextSize = 16
+soonText.Font = Enum.Font.GothamBlack
+local soonSub = Instance.new("TextLabel", soonContainer)
+soonSub.Size = UDim2.new(1,0,0,32)
+soonSub.BackgroundTransparency = 1
+soonSub.Text = IS_ID and "Fitur baru lagi disiapin...\nTunggu update selanjutnya!" or "New feature is being prepared...\nWait for the next update!"
+soonSub.TextColor3 = GRAY
+soonSub.TextSize = 11
+soonSub.Font = Enum.Font.Gotham
+soonSub.TextWrapped = true
+local soonBarBg = Instance.new("Frame", soonContainer)
+soonBarBg.Size = UDim2.new(1,0,0,10)
+soonBarBg.BackgroundColor3 = DARK3
+soonBarBg.BorderSizePixel = 0
+Instance.new("UICorner", soonBarBg).CornerRadius = UDim.new(1, 0)
+local soonBarFill = Instance.new("Frame", soonBarBg)
+soonBarFill.Size = UDim2.new(0.6,0,1,0)
+soonBarFill.BackgroundColor3 = ORANGE
+soonBarFill.BorderSizePixel = 0
+Instance.new("UICorner", soonBarFill).CornerRadius = UDim.new(1, 0)
+local soonPct = Instance.new("TextLabel", soonContainer)
+soonPct.Size = UDim2.new(1,0,0,14)
+soonPct.BackgroundTransparency = 1
+soonPct.Text = "60%  •  OTW..."
+soonPct.TextColor3 = ORANGE
+soonPct.TextSize = 10
+soonPct.Font = Enum.Font.GothamBold
+-- Animasi bar loading
+task.spawn(function()
+	while true do
+		for i = 0, 100, 5 do
+			if not soonBarFill.Parent then return end
+			soonBarFill.Size = UDim2.new(i/100, 0, 1, 0)
+			soonPct.Text = i .. "%  •  OTW..."
+			task.wait(0.08)
+		end
+		task.wait(1)
+	end
+end)
+
+-- === LOGIC ESP ===
+local function clearESP()
+	for _, v in pairs(espObjects) do pcall(function() v:Destroy() end) end
+	espObjects = {}
+end
+local function makeESP(player)
+	local char = player.Character
+	if not char then return end
+	local hrp = char:FindFirstChild("HumanoidRootPart")
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	local head = char:FindFirstChild("Head")
+	if not hrp or not hum or not head then return end
+	local hl = Instance.new("Highlight")
+	hl.FillColor = Color3.fromRGB(255,0,0)
+	hl.OutlineColor = Color3.fromRGB(255,255,255)
+	hl.FillTransparency = 0.5
+	hl.OutlineTransparency = 0
+	hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+	hl.Adornee = char
+	hl.Enabled = espGlowOn
+	hl.Parent = char
+	table.insert(espObjects, hl)
+	local box = Instance.new("BoxHandleAdornment")
+	box.Size = Vector3.new(3, 5.5, 2)
+	box.Color3 = CYAN
+	box.Transparency = 0.5
+	box.AlwaysOnTop = true
+	box.ZIndex = 10
+	box.Adornee = hrp
+	box.Visible = espBoxOn
+	box.Parent = hrp
+	table.insert(espObjects, box)
+	local billTop = Instance.new("BillboardGui")
+	billTop.Size = UDim2.new(0, 110, 0, 55)
+	billTop.StudsOffset = Vector3.new(0, 3.4, 0)
+	billTop.AlwaysOnTop = true
+	billTop.Adornee = head
+	billTop.Parent = head
+	table.insert(espObjects, billTop)
+	local avatarImg = Instance.new("ImageLabel", billTop)
+	avatarImg.Size = UDim2.new(0, 26, 0, 26)
+	avatarImg.Position = UDim2.new(0.5, -13, 0, 0)
+	avatarImg.BackgroundColor3 = Color3.fromRGB(0,0,0)
+	avatarImg.BackgroundTransparency = 0.2
+	avatarImg.BorderSizePixel = 1
+	avatarImg.BorderColor3 = Color3.new(1,1,1)
+	avatarImg.ScaleType = Enum.ScaleType.Crop
+	avatarImg.Visible = espAvatarOn
+	task.spawn(function()
+		local ok, thumb = pcall(function() return Players:GetUserThumbnailAsync(player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100) end)
+		if ok and thumb then avatarImg.Image = thumb end
+	end)
+	local nameLabel = Instance.new("TextLabel", billTop)
+	nameLabel.Size = UDim2.new(1, 0, 0, 12)
+	nameLabel.Position = UDim2.new(0, 0, 0, 28)
+	nameLabel.BackgroundTransparency = 1
+	nameLabel.Text = player.Name
+	nameLabel.TextColor3 = Color3.new(1,1,1)
+	nameLabel.TextSize = 11
+	nameLabel.Font = Enum.Font.GothamBold
+	nameLabel.TextStrokeTransparency = 0
+	nameLabel.TextStrokeColor3 = Color3.new(0,0,0)
+	nameLabel.Visible = espNameOn
+	local distLabel = Instance.new("TextLabel", billTop)
+	distLabel.Size = UDim2.new(1, 0, 0, 10)
+	distLabel.Position = UDim2.new(0, 0, 0, 40)
+	distLabel.BackgroundTransparency = 1
+	distLabel.Text = ""
+	distLabel.TextColor3 = Color3.fromRGB(255, 220, 0)
+	distLabel.TextSize = 10
+	distLabel.Font = Enum.Font.GothamBold
+	distLabel.TextStrokeTransparency = 0
+	distLabel.TextStrokeColor3 = Color3.new(0,0,0)
+	distLabel.Visible = espDistOn
+	local billSide = Instance.new("BillboardGui")
+	billSide.Size = UDim2.new(0, 30, 0, 60)
+	billSide.StudsOffset = Vector3.new(-1.2, 0, 0)
+	billSide.AlwaysOnTop = true
+	billSide.Adornee = hrp
+	billSide.Parent = hrp
+	table.insert(espObjects, billSide)
+	local barBg = Instance.new("Frame", billSide)
+	barBg.Size = UDim2.new(0, 6, 0, 45)
+	barBg.Position = UDim2.new(0, 0, 0, 5)
+	barBg.BackgroundColor3 = Color3.fromRGB(0,0,0)
+	barBg.BackgroundTransparency = 0.2
+	barBg.BorderSizePixel = 1
+	barBg.BorderColor3 = Color3.new(1,1,1)
+	barBg.Visible = espHealthOn
+	local barFill = Instance.new("Frame", barBg)
+	barFill.Size = UDim2.new(1, 0, 1, 0)
+	barFill.BackgroundColor3 = GREEN
+	barFill.BorderSizePixel = 0
+	local hpLabel = Instance.new("TextLabel", billSide)
+	hpLabel.Size = UDim2.new(0, 28, 0, 10)
+	hpLabel.Position = UDim2.new(0, -10, 0, 50)
+	hpLabel.BackgroundTransparency = 1
+	hpLabel.Text = "100"
+	hpLabel.TextColor3 = GREEN
+	hpLabel.TextSize = 9
+	hpLabel.Font = Enum.Font.GothamBold
+	hpLabel.TextStrokeTransparency = 0
+	hpLabel.Visible = espHealthOn
+	local conn
+	conn = RunService.Heartbeat:Connect(function()
+		if not head.Parent or not hrp.Parent then conn:Disconnect() return end
+		nameLabel.Visible = espNameOn
+		avatarImg.Visible = espAvatarOn
+		hl.Enabled = espGlowOn
+		box.Visible = espBoxOn
+		barBg.Visible = espHealthOn
+		hpLabel.Visible = espHealthOn
+		distLabel.Visible = espDistOn
+		if espDistOn then
+			local myHrp = LP.Character and LP.Character:FindFirstChild("HumanoidRootPart")
+			if myHrp then distLabel.Text = math.floor((myHrp.Position - hrp.Position).Magnitude) .. T.studs end
+		end
+		if espHealthOn then
+			local maxHp = hum.MaxHealth > 0 and hum.MaxHealth or 100
+			local pct = math.clamp(hum.Health / maxHp, 0, 1)
+			barFill.Size = UDim2.new(1, 0, pct, 0)
+			barFill.Position = UDim2.new(0, 0, 1 - pct, 0)
+			if pct > 0.5 then barFill.BackgroundColor3 = GREEN hpLabel.TextColor3 = GREEN
+			elseif pct > 0.25 then barFill.BackgroundColor3 = ORANGE hpLabel.TextColor3 = ORANGE
+			else barFill.BackgroundColor3 = RED hpLabel.TextColor3 = RED end
+			hpLabel.Text = tostring(math.floor(hum.Health))
+		end
+	end)
+end
+local function refreshESP()
+	clearESP()
+	if not (espNameOn or espHealthOn or espAvatarOn or espGlowOn or espDistOn or espBoxOn) then return end
+	for _, p in pairs(Players:GetPlayers()) do if p ~= LP then makeESP(p) end end
+end
+local function isVoidPart(part)
+	if not part:IsA("BasePart") then return false end
+	local name = string.lower(part.Name)
+	if string.find(name, "void") or string.find(name, "kill") or string.find(name, "death")
+	or string.find(name, "lava") or string.find(name, "mati") or string.find(name, "dead")
+	or string.find(name, "spike") or string.find(name, "trap") then return true end
+	if part:FindFirstChildOfClass("TouchTransmitter") and part.Position.Y < 0 then return true end
+	return false
+end
+local function clearVoid()
+	for _, v in pairs(voidObjects) do pcall(function() v:Destroy() end) end
+	voidObjects = {}
+end
+local function makeVoidESP(part)
+	local box = Instance.new("BoxHandleAdornment")
+	box.Size = part.Size + Vector3.new(0.2, 0.2, 0.2)
+	box.CFrame = part.CFrame
+	box.Color3 = RED
+	box.Transparency = 0.35
+	box.AlwaysOnTop = false
+	box.ZIndex = 1
+	box.Adornee = part
+	box.Parent = part
+	table.insert(voidObjects, box)
+	local bill = Instance.new("BillboardGui")
+	bill.Size = UDim2.new(0, 80, 0, 20)
+	bill.StudsOffset = Vector3.new(0, 2, 0)
+	bill.AlwaysOnTop = false
+	bill.Adornee = part
+	bill.Parent = part
+	table.insert(voidObjects, bill)
+	local label = Instance.new("TextLabel", bill)
+	label.Size = UDim2.new(1, 0, 1, 0)
+	label.BackgroundTransparency = 1
+	label.Text = "☠ " .. T.voidLabel
+	label.TextColor3 = RED
+	label.TextSize = 13
+	label.Font = Enum.Font.GothamBlack
+	label.TextStrokeTransparency = 0
+	label.TextStrokeColor3 = Color3.new(0,0,0)
+end
+local function refreshVoid()
+	clearVoid()
+	if not espVoidOn then return end
+	for _, obj in pairs(workspace:GetDescendants()) do
+		pcall(function() if isVoidPart(obj) then makeVoidESP(obj) end end)
+	end
+end
+workspace.DescendantAdded:Connect(function(obj)
+	if espVoidOn then task.wait(0.1) pcall(function() if isVoidPart(obj) then makeVoidESP(obj) end end) end
+end)
+local voidFloor
+local function makeVoidFloor()
+	if voidFloor then return end
+	voidFloor = Instance.new("Part")
+	voidFloor.Name = "XVvanNX_VoidFloor"
+	voidFloor.Size = Vector3.new(500, 1, 500)
+	voidFloor.Position = Vector3.new(0, -50, 0)
+	voidFloor.Anchored = true
+	voidFloor.CanCollide = false
+	voidFloor.Transparency = 1
+	voidFloor.Parent = workspace
+	local box = Instance.new("BoxHandleAdornment")
+	box.Size = voidFloor.Size
+	box.CFrame = voidFloor.CFrame
+	box.Color3 = RED
+	box.Transparency = 0.6
+	box.AlwaysOnTop = false
+	box.Adornee = voidFloor
+	box.Parent = voidFloor
+	table.insert(voidObjects, box)
+end
+local function clearVoidFloor()
+	if voidFloor then pcall(function() voidFloor:Destroy() end) voidFloor = nil end
+end
+Players.PlayerAdded:Connect(function(p)
+	p.CharacterAdded:Connect(function()
+		task.wait(1)
+		if espNameOn or espHealthOn or espAvatarOn or espGlowOn or espDistOn or espBoxOn then refreshESP() end
+	end)
+end)
+
+local isOpen = false
+local panelOpen = false
+local currentPanel = "ESP"
+local function resetLeftBtns()
+	espMainBtn.Text = "   ESP  ▶"
+	grabMainBtn.Text = "   GRAB  ▶"
+	spawnMainBtn.Text = "   SPAWN  ▶"
+	bringMainBtn.Text = "   BRING  ▶"
+	reachMainBtn.Text = "   REACH  ▶"
+	soonMainBtn.Text = "   SOON  🔜"
+end
+local function showPanel(mode)
+	currentPanel = mode
+	panel.Visible = true
+	panelOpen = true
+	espContainer.Visible = (mode == "ESP")
+	grabContainer.Visible = (mode == "GRAB")
+	spawnContainer.Visible = (mode == "SPAWN")
+	bringContainer.Visible = (mode == "BRING")
+	reachContainer.Visible = (mode == "REACH")
+	soonContainer.Visible = (mode == "SOON")
+	resetLeftBtns()
+	if mode == "ESP" then panelTitle.Text = T.espTitle panelDesc.Text = T.espDesc espMainBtn.Text = "   ESP  ◀"
+	elseif mode == "GRAB" then panelTitle.Text = T.grabTitle panelDesc.Text = T.grabDesc grabMainBtn.Text = "   GRAB  ◀"
+	elseif mode == "SPAWN" then panelTitle.Text = T.spawnTitle panelDesc.Text = T.spawnDesc spawnMainBtn.Text = "   SPAWN  ◀"
+	elseif mode == "BRING" then panelTitle.Text = T.bringTitle panelDesc.Text = T.bringDesc bringMainBtn.Text = "   BRING  ◀"
+	elseif mode == "REACH" then panelTitle.Text = T.reachTitle panelDesc.Text = T.reachDesc reachMainBtn.Text = "   REACH  ◀"
+	else panelTitle.Text = T.soonTitle panelDesc.Text = T.soonDesc soonMainBtn.Text = "   SOON  ◀" end
+	TweenService:Create(panel, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Position = UDim2.new(0, 170, 0, 76)}):Play()
+end
+local function hidePanel()
+	panel.Visible = false
+	panelOpen = false
+	resetLeftBtns()
+end
+local function openMain()
+	main.Visible = true
+	main.Size = UDim2.new(0, 380, 0, 280)
+	TweenService:Create(main, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = UDim2.new(0, 430, 0, 320)}):Play()
+end
+miniBtn.MouseButton1Click:Connect(function()
+	isOpen = not isOpen
+	if isOpen then openMain() else main.Visible = false hidePanel() end
+end)
+espMainBtn.MouseButton1Click:Connect(function()
+	if panelOpen and currentPanel == "ESP" then hidePanel() else showPanel("ESP") end
+end)
+grabMainBtn.MouseButton1Click:Connect(function()
+	if panelOpen and currentPanel == "GRAB" then hidePanel() else showPanel("GRAB") end
+end)
+spawnMainBtn.MouseButton1Click:Connect(function()
+	if panelOpen and currentPanel == "SPAWN" then hidePanel() else showPanel("SPAWN") end
+end)
+bringMainBtn.MouseButton1Click:Connect(function()
+	if panelOpen and currentPanel == "BRING" then hidePanel() else showPanel("BRING") end
+end)
+reachMainBtn.MouseButton1Click:Connect(function()
+	if panelOpen and currentPanel == "REACH" then hidePanel() else showPanel("REACH") end
+end)
+soonMainBtn.MouseButton1Click:Connect(function()
+	if panelOpen and currentPanel == "SOON" then hidePanel() else showPanel("SOON") end
+end)
+minBtn.MouseButton1Click:Connect(function() isOpen = false main.Visible = false hidePanel() end)
+closeBtn.MouseButton1Click:Connect(function() isOpen = false main.Visible = false hidePanel() end)
